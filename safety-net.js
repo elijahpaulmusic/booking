@@ -263,40 +263,106 @@ function preEventHtml(text) {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222;line-height:1.6;">${safe}</div>`;
 }
 
+// ── Unified draft-event source: .ics snapshot + live workstation bookings ──
+// Both draft modules now read from BOTH sources, so an event no longer needs
+// to be in the last-uploaded .ics (or have a calendar title the parser
+// recognises) to be drafted — a confirmed workstation booking is enough.
+// ".ics takes priority (curated notes); live bookings fill in the rest.
+function normalizeIcsEvent(b) {
+  if (!b || !b.date || !b.email || !b.notes) return null;
+  const service = detectService(b.name);
+  if (!service) return null;                                 // title isn't a solo sax booking
+  const nm = nameFromTitle(b.name);
+  const nf = parseNotes(b.notes);
+  return {
+    date: b.date, email: b.email, service,
+    full: nm.full, first: nm.first,
+    venue: nf['exact location'] || b.venue || '',
+    eventType: nf['event type'] || '',
+    arrive: nf['arrive time'] || '',
+    setTimes: nf['set times'] || '',   // keeps the "90x minutes:" label
+    requests: nf['song/style requests'] || '',
+    emergency: nf['emergency'] || '',
+    paid: /\bPAID\b\s*$/i.test(b.name || ''),
+    source: 'ics',
+  };
+}
+// Calendar-style duration label, matching the workstation calendar generator.
+function durationXLabel(d) { if (!d) return ''; if (d === 1) return '60x minutes:'; if (d === 1.5) return '90x minutes:'; if (d % 1 === 0) return d + 'x hours:'; return Math.round(d * 60) + 'x minutes:'; }
+// Arrive time = 1hr before the first time in the provisional timings.
+function liveArrive(provTimes) {
+  const m = (provTimes || '').match(/(\d{1,2}):(\d{2})/);
+  if (!m) return '';
+  const h = parseInt(m[1], 10), mn = m[2];
+  const ah = h - 1 < 0 ? 23 : h - 1;
+  return String(ah).padStart(2, '0') + ':' + mn;
+}
+function normalizeLiveBooking(b) {
+  if (!b || !b.eventDate || !b.email) return null;
+  if (['deposit', 'booked'].indexOf(b.stage) < 0) return null;   // only confirmed bookings
+  const service = b.service;
+  if (['sax_bt', 'sax_dj', 'combo'].indexOf(service) < 0) return null;
+  const provTimes = (b.provisionalTimings || '').trim();
+  const setTimes = provTimes ? (durationXLabel(b.chosenDuration) + ' ' + provTimes).trim() : '';
+  const venueStr = (b.venue || '').trim(), pc = (b.postcode || '').trim();
+  const venueHasPc = pc && venueStr.toUpperCase().replace(/\s+/g, '').includes(pc.toUpperCase().replace(/\s+/g, ''));
+  return {
+    date: b.eventDate, email: b.email, service,
+    full: ((b.firstName || '') + ' ' + (b.lastName || '')).trim(),
+    first: (b.firstName || '').trim(),
+    venue: venueStr + ((pc && !venueHasPc) ? ' — ' + pc : ''),
+    eventType: b.eventType || '',
+    arrive: liveArrive(provTimes),
+    setTimes,
+    requests: '', emergency: '',
+    // Live bookings carry no reliable "balance paid" flag, so default to UNPAID
+    // (includes the payment reminder for Elijah to delete if already settled).
+    paid: false,
+    source: 'live',
+  };
+}
+async function collectDraftEvents(sn) {
+  const map = new Map(); // key: email|date
+  const ics = (sn.icsBookings && sn.icsBookings.bookings) || [];
+  for (const b of ics) { const ev = normalizeIcsEvent(b); if (ev) map.set(ev.email.toLowerCase() + '|' + ev.date, ev); }
+  try {
+    const bkSnap = await db.ref('bookings').get();
+    const bkVal = bkSnap.val() || {};
+    const list = Array.isArray(bkVal) ? bkVal : Object.values(bkVal);
+    for (const b of list) { const ev = normalizeLiveBooking(b); if (!ev) continue; const k = ev.email.toLowerCase() + '|' + ev.date; if (!map.has(k)) map.set(k, ev); }
+  } catch (e) { console.error('collectDraftEvents: bookings read failed:', e.message); }
+  return [...map.values()];
+}
+
 async function runPreEvent(sn, ownerEmail) {
   if (!ownerEmail) { console.log('Pre-event: no owner email configured — skipping.'); return; }
-  const ics = (sn.icsBookings && sn.icsBookings.bookings) || [];
+  const events = await collectDraftEvents(sn);
   const todayStr = new Date().toISOString().split('T')[0];
   const sentMap = sn.preEventSent || {};
   let inWindow = 0, sent = 0;
-  for (const b of ics) {
-    if (!b || !b.date || !b.email || !b.notes) continue;   // need notes to fill the email
-    const service = detectService(b.name);
-    if (!service) continue;                                  // skip band/DUALERS gigs
-    const dUntil = Math.round((new Date(b.date + 'T12:00:00') - new Date(todayStr + 'T12:00:00')) / DAY);
+  for (const ev of events) {
+    const dUntil = Math.round((new Date(ev.date + 'T12:00:00') - new Date(todayStr + 'T12:00:00')) / DAY);
     if (dUntil > PRE_EVENT_MAX_DAYS || dUntil < PRE_EVENT_MIN_DAYS) continue;
     inWindow++;
-    const key = (b.email + '|' + b.date).replace(/[.#$\[\]/]/g, '_');
+    const key = (ev.email + '|' + ev.date).replace(/[.#$\[\]/]/g, '_');
     if (sentMap[key]) continue;                              // already drafted — never duplicate
     try {
-      const nm = nameFromTitle(b.name);
-      const nf = parseNotes(b.notes);
       const f = {
-        first: nm.first,
-        venue: nf['exact location'] || b.venue || '',
-        arrive: nf['arrive time'] || '',
-        setTimes: nf['set times'] || '',   // keep the "90x minutes:" label — tells the client how long they've booked
-        requests: nf['song/style requests'] || '',
-        emergency: nf['emergency'] || '',
-        eventType: nf['event type'] || '',
+        first: ev.first,
+        venue: ev.venue,
+        arrive: ev.arrive,
+        setTimes: ev.setTimes,
+        requests: ev.requests,
+        emergency: ev.emergency,
+        eventType: ev.eventType,
       };
-      const subject = `Pre-event draft → ${b.email} · ${nm.full || nm.first} · ${fmtDate(b.date)}`;
-      await sendEmail(ownerEmail, subject, preEventHtml(preEventText(service, f)));
+      const subject = `Pre-event draft → ${ev.email} · ${ev.full || ev.first} · ${fmtDate(ev.date)}`;
+      await sendEmail(ownerEmail, subject, preEventHtml(preEventText(ev.service, f)));
       await db.ref('safetyNet/preEventSent/' + key).set(new Date().toISOString());
       sent++;
-      console.log(`  pre-event draft → ${nm.full} (${b.date}, ${service}, ${dUntil}d)`);
+      console.log(`  pre-event draft → ${ev.full} (${ev.date}, ${ev.service}, ${dUntil}d, ${ev.source})`);
     } catch (e) {
-      console.error(`  pre-event draft FAILED for ${b.date} ${b.email}: ${e.message}`);
+      console.error(`  pre-event draft FAILED for ${ev.date} ${ev.email}: ${e.message}`);
     }
   }
   console.log(`Pre-event: ${inWindow} booking(s) in the ${PRE_EVENT_MIN_DAYS}-${PRE_EVENT_MAX_DAYS} day window, ${sent} new draft(s) sent.`);
@@ -345,33 +411,27 @@ function thankYouText(paid, f) {
 
 async function runThankYou(sn, ownerEmail) {
   if (!ownerEmail) { console.log('Thank-you: no owner email configured — skipping.'); return; }
-  const ics = (sn.icsBookings && sn.icsBookings.bookings) || [];
+  const events = await collectDraftEvents(sn);
   const todayMid = new Date(new Date().toISOString().split('T')[0] + 'T12:00:00');
   const sentMap = sn.thankYouSent || {};
   let inWindow = 0, sent = 0;
-  for (const b of ics) {
-    if (!b || !b.date || !b.email || !b.notes) continue;
-    const service = detectService(b.name);
-    if (!service) continue;                               // skip band/DUALERS
-    const daysAgo = Math.round((todayMid - new Date(b.date + 'T12:00:00')) / DAY);
+  for (const ev of events) {
+    const daysAgo = Math.round((todayMid - new Date(ev.date + 'T12:00:00')) / DAY);
     if (daysAgo < THANKYOU_MIN_DAYS_AGO || daysAgo > THANKYOU_MAX_DAYS_AGO) continue;
-    const nf = parseNotes(b.notes);
-    const word = eventWord(nf['event type']);
+    const word = eventWord(ev.eventType);
     if (word === null) continue;                          // funeral — skip entirely
     inWindow++;
-    const key = (b.email + '|' + b.date).replace(/[.#$\[\]/]/g, '_');
+    const key = (ev.email + '|' + ev.date).replace(/[.#$\[\]/]/g, '_');
     if (sentMap[key]) continue;
     try {
-      const nm = nameFromTitle(b.name);
-      const paid = /\bPAID\b\s*$/i.test(b.name || '');
-      const f = { first: nm.first, eventType: nf['event type'] || 'event', word, dayNight: dayOrNight(nf['set times'], nf['arrive time']) };
-      const subject = `Thank-you draft → ${b.email} · ${nm.full || nm.first} · ${fmtDate(b.date)} · ${paid ? 'PAID' : 'UNPAID'}`;
-      await sendEmail(ownerEmail, subject, preEventHtml(thankYouText(paid, f)));
+      const f = { first: ev.first, eventType: ev.eventType || 'event', word, dayNight: dayOrNight(ev.setTimes, ev.arrive) };
+      const subject = `Thank-you draft → ${ev.email} · ${ev.full || ev.first} · ${fmtDate(ev.date)} · ${ev.paid ? 'PAID' : 'UNPAID'}`;
+      await sendEmail(ownerEmail, subject, preEventHtml(thankYouText(ev.paid, f)));
       await db.ref('safetyNet/thankYouSent/' + key).set(new Date().toISOString());
       sent++;
-      console.log(`  thank-you draft → ${nm.full} (${b.date}, ${paid ? 'paid' : 'unpaid'})`);
+      console.log(`  thank-you draft → ${ev.full} (${ev.date}, ${ev.paid ? 'paid' : 'unpaid'}, ${ev.source})`);
     } catch (e) {
-      console.error(`  thank-you FAILED for ${b.date} ${b.email}: ${e.message}`);
+      console.error(`  thank-you FAILED for ${ev.date} ${ev.email}: ${e.message}`);
     }
   }
   console.log(`Thank-you: ${inWindow} booking(s) in the day-after window, ${sent} new draft(s) sent.`);

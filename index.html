@@ -937,19 +937,33 @@ body{font-family:\'DM Sans\',sans-serif;background:var(--cream);color:var(--ink)
       <div class="cf-card">
         <div class="cf-card-title">Venue</div>
         <div class="cf-group">
-          <label>Venue Name / House Number *</label>
-          <input type="text" id="cf-venue-name" placeholder="e.g. Swynford Manor, or 12" autocomplete="off" oninput="cfVenueNameInput()">
+          <label>VENUE NAME ONLY *</label>
+          <input type="text" id="cf-venue-name" placeholder="e.g. Swynford Manor, or 12" autocomplete="off" onblur="venueLookupFull('cf')">
           <div class="cf-field-err" id="cf-e-venue-name">Please enter a venue name or house number</div>
         </div>
         <div class="cf-group">
-          <label>Postcode *</label>
-          <input type="text" id="cf-venue-postcode" placeholder="e.g. CB21 5LS" autocomplete="off" onblur="cfLookupPostcode(this.value)" style="text-transform:uppercase;">
+          <label>POSTCODE *</label>
+          <input type="text" id="cf-venue-postcode" placeholder="e.g. CB21 5LS" autocomplete="off" onblur="venueLookupFull('cf')" style="text-transform:uppercase;">
           <div id="cf-postcode-status" style="font-size:12px;color:var(--ink3);margin-top:4px;min-height:16px;"></div>
           <div class="cf-field-err" id="cf-e-venue-postcode">Please enter a valid UK postcode</div>
+        </div>
+        <div class="cf-group" id="cf-addr-confirm" style="display:none;">
+          <label>FULL ADDRESS</label>
+          <div id="cf-addr-line" style="font-size:14px;font-weight:600;color:var(--ink);background:var(--cream);border:1px solid var(--cream3);border-radius:var(--radius);padding:10px 12px;line-height:1.5;"></div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600;"><input type="checkbox" id="cf-addr-ok" onchange="venueAddrOk('cf',this.checked)"> Is this correct?</label>
+            <button type="button" onclick="venueAddrManual('cf')" style="background:none;border:none;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:0;">No &mdash; enter the full address manually</button>
+          </div>
+          <div id="cf-addr-manual-wrap" style="display:none;margin-top:8px;">
+            <textarea id="cf-full-address-manual" rows="3" placeholder="Building / street, town, county, postcode" oninput="venueSetManual('cf')" style="width:100%;padding:10px 12px;border:1px solid var(--cream3);border-radius:var(--radius);font-family:inherit;font-size:14px;resize:vertical;background:var(--white);color:var(--ink);outline:none;box-sizing:border-box;"></textarea>
+          </div>
+          <div class="cf-field-err" id="cf-e-venue-addr">Please confirm the address, or enter it manually</div>
         </div>
         <input type="hidden" id="cf-venue">
         <input type="hidden" id="cf-postcode">
         <input type="hidden" id="cf-miles">
+        <input type="hidden" id="cf-full-address">
+        <input type="hidden" id="cf-addr-confirmed">
         <input type="hidden" id="cf-venue-road">
         <input type="hidden" id="cf-venue-village">
         <input type="hidden" id="cf-venue-town">
@@ -1331,7 +1345,7 @@ function renderThemeToggle(){
   }
 }
 // ── Build timestamp (auto-updated on every save) ─────────────────────────
-const BUILD_TIME = '18/11/26' // fallback only
+const BUILD_TIME = '03/12/26' // fallback only
 document.addEventListener('DOMContentLoaded',()=>{
   const el=document.getElementById('app-version');
   if(!el)return;
@@ -4186,6 +4200,11 @@ function cfValidate(){let ok=true;
   pending.push([vPcEl,!vPcVal],[document.getElementById('cf-e-venue-postcode'),!vPcVal,'err-display']);
   if(!vNameVal)ok=false;
   if(!vPcVal)ok=false;
+  // Address must be confirmed (ticked "Is this correct?") or entered manually
+  const addrConfirmed=((document.getElementById('cf-addr-confirmed')||{}).value||'').trim();
+  const addrBad=vNameVal&&vPcVal&&!addrConfirmed;
+  pending.push([document.getElementById('cf-e-venue-addr'),addrBad,'err-display']);
+  if(addrBad)ok=false;
   const dateVal=document.getElementById('cf-date').value,dateErr=document.getElementById('cf-e-date'),trigger=document.getElementById('cf-cal-trigger');
   pending.push([trigger,!dateVal],[dateErr,!dateVal,'err-display']);
   if(!dateVal)ok=false;
@@ -4223,7 +4242,7 @@ async function cfSubmit(){
     console.log('[cfSubmit] '+info);
   }
   if(!cfValidate()){const vis=[...document.querySelectorAll('.cf-field-err')].find(e=>e.style.display==='block')||document.querySelector('.cf-group input.cf-err, .cf-group select.cf-err');if(vis&&vis.scrollIntoView){vis.scrollIntoView({behavior:'smooth',block:'center'});}else{window.scrollTo({top:0,behavior:'smooth'});}return;}const btn=document.getElementById('cf-submit-btn');document.getElementById('cf-submit-label').style.display='none';document.getElementById('cf-submit-spinner').style.display='inline-flex';btn.disabled=true;if(!location.search.toLowerCase().includes('debug'))document.getElementById('cf-submit-err').style.display='none';
-const firstName=document.getElementById('cf-firstname').value.trim(),lastName=document.getElementById('cf-lastname').value.trim(),email=document.getElementById('cf-email').value.trim(),mobile=document.getElementById('cf-mobile').value.trim()||'Not provided',intlCode=(document.getElementById('cf-intl-code')?.value||'').trim(),intlNum=(document.getElementById('cf-intl-number')?.value||'').trim(),intlMobile=intlCode&&intlNum?'+'+intlCode+' '+intlNum:intlCode||intlNum?'+'+intlCode+intlNum:'',eventDate=document.getElementById('cf-date').value,eventType=document.getElementById('cf-eventtype').value,before5pm=document.getElementById('cf-before5pm')?.checked||false,startTime=before5pm?'16:00':'19:00',endTime='',venue=(cfBuildVenueString('cf')||document.getElementById('cf-venue').value.trim()),postcode=document.getElementById('cf-postcode').value||document.getElementById('cf-venue-postcode').value.trim().toUpperCase(),miles=document.getElementById('cf-miles').value||'N/A',notes=document.getElementById('cf-notes').value.trim()||'None',service=cfService;
+const firstName=document.getElementById('cf-firstname').value.trim(),lastName=document.getElementById('cf-lastname').value.trim(),email=document.getElementById('cf-email').value.trim(),mobile=document.getElementById('cf-mobile').value.trim()||'Not provided',intlCode=(document.getElementById('cf-intl-code')?.value||'').trim(),intlNum=(document.getElementById('cf-intl-number')?.value||'').trim(),intlMobile=intlCode&&intlNum?'+'+intlCode+' '+intlNum:intlCode||intlNum?'+'+intlCode+intlNum:'',eventDate=document.getElementById('cf-date').value,eventType=document.getElementById('cf-eventtype').value,before5pm=document.getElementById('cf-before5pm')?.checked||false,startTime=before5pm?'16:00':'19:00',endTime='',venue=((document.getElementById('cf-full-address')||{}).value||'').trim()||document.getElementById('cf-venue').value.trim()||((document.getElementById('cf-venue-name')||{}).value.trim()+', '+(document.getElementById('cf-venue-postcode')||{}).value.trim().toUpperCase()),postcode=document.getElementById('cf-postcode').value||document.getElementById('cf-venue-postcode').value.trim().toUpperCase(),miles=document.getElementById('cf-miles').value||'N/A',notes=document.getElementById('cf-notes').value.trim()||'None',service=cfService;
 const d=new Date(eventDate+'T12:00:00');
 const dateShort=`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
 const dateLong=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -4371,12 +4390,17 @@ if(document.readyState==='loading'){
 let nqCalYear=new Date().getFullYear(),nqCalMonth=new Date().getMonth(),nqCalSelected='',nqCalOpen=false,nqAcTimer=null;
 
 function openNewEnquiryModal(){
-  ['neq-firstname','neq-lastname','neq-email','neq-mobile','neq-venue','neq-manual-venue','neq-manual-postcode','neq-timings','neq-notes','neq-business-name','neq-business-address'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['neq-firstname','neq-lastname','neq-email','neq-mobile','neq-venue-name','neq-venue-postcode','neq-full-address-manual','neq-timings','neq-notes','neq-business-name','neq-business-address'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('neq-date').value='';
   document.getElementById('neq-cal-display').value='';
   document.getElementById('neq-postcode').value='';
   document.getElementById('neq-miles').value='';
   document.getElementById('neq-mileage-status').textContent='';
+  const _ps=document.getElementById('neq-postcode-status');if(_ps)_ps.textContent='';
+  venueResetConfirm('neq');
+  const _sv=document.getElementById('neq-saved-clients');if(_sv)_sv.value='';
+  const _sm=document.getElementById('neq-save-msg');if(_sm)_sm.style.display='none';
+  nqLoadSavedClientsList();
   document.getElementById('neq-deposit').checked=true;
   document.getElementById('neq-second-gig').checked=false;
   document.getElementById('neq-before5pm').checked=false;
@@ -4384,9 +4408,6 @@ function openNewEnquiryModal(){
   if(typeof nqToggleInstantQuote==='function')nqToggleInstantQuote();
   document.getElementById('neq-business').checked=false;
   document.getElementById('neq-business-fields').style.display='none';
-  document.getElementById('neq-manual-toggle').checked=false;
-  document.getElementById('neq-venue-auto-section').style.display='';
-  document.getElementById('neq-venue-manual-section').style.display='none';
   document.getElementById('neq-err').style.display='none';
   const etSel=document.getElementById('neq-eventtype');
   etSel.innerHTML='<option value="">Select\u2026</option>';
@@ -4398,7 +4419,6 @@ function openNewEnquiryModal(){
   const _nem=document.getElementById('new-enquiry-modal');
   if(_nem.parentElement!==document.body)document.body.appendChild(_nem);   // escape the old nested modal so it actually shows
   _nem.classList.add('open');
-  nqInitVenue();
 }
 function closeNewEnquiry(){
   document.getElementById('new-enquiry-modal').classList.remove('open');
@@ -5063,6 +5083,159 @@ function startQuoteReconListener(){
   });
 }
 
+
+// ═══════════════════════════════════════════════════
+// Shared VENUE → full-address map lookup + "Is this correct?" confirm
+// Used by the external client form (prefix 'cf') and internal New Enquiry modal (prefix 'neq').
+// ═══════════════════════════════════════════════════
+function _vSet(id,v){const el=document.getElementById(id);if(el)el.value=v;}
+function _vEl(id){return document.getElementById(id);}
+function venueResetConfirm(p){
+  const box=_vEl(p+'-addr-confirm');if(box)box.style.display='none';
+  _vSet(p+'-addr-confirmed','');
+  const ok=_vEl(p+'-addr-ok');if(ok)ok.checked=false;
+  const mw=_vEl(p+'-addr-manual-wrap');if(mw)mw.style.display='none';
+}
+function venueShowConfirm(p,line,manualMode){
+  const box=_vEl(p+'-addr-confirm');if(!box)return;
+  box.style.display='block';
+  const l=_vEl(p+'-addr-line');if(l)l.textContent=line||'—';
+  if(manualMode){
+    const mw=_vEl(p+'-addr-manual-wrap');if(mw)mw.style.display='block';
+    const ta=_vEl(p+'-full-address-manual');if(ta&&!ta.value&&line&&line!=='—')ta.value=line;
+  }
+}
+function venueAddrOk(p,checked){
+  _vSet(p+'-addr-confirmed',checked?'lookup':'');
+  if(checked){const mw=_vEl(p+'-addr-manual-wrap');if(mw)mw.style.display='none';const ta=_vEl(p+'-full-address-manual');if(ta)ta.value='';
+    const ln=_vEl(p+'-addr-line');_vSet(p+'-full-address',ln?ln.textContent:'');}
+  const e=_vEl(p+'-e-venue-addr');if(e)e.classList.remove('err-display');
+}
+function venueAddrManual(p){
+  const mw=_vEl(p+'-addr-manual-wrap');if(mw)mw.style.display='block';
+  const ok=_vEl(p+'-addr-ok');if(ok)ok.checked=false;
+  const ta=_vEl(p+'-full-address-manual');
+  if(ta){if(!ta.value){const l=_vEl(p+'-addr-line');if(l&&l.textContent&&l.textContent!=='—')ta.value=l.textContent;}ta.focus();}
+  venueSetManual(p);
+}
+function venueSetManual(p){
+  const ta=_vEl(p+'-full-address-manual');const v=ta?ta.value.trim():'';
+  _vSet(p+'-full-address',v);_vSet(p+'-venue',v);_vSet(p+'-addr-confirmed',v?'manual':'');
+  const e=_vEl(p+'-e-venue-addr');if(e&&v)e.classList.remove('err-display');
+}
+async function venueCalcMiles(p,lat,lon){
+  try{
+    const hRes=await fetch('https://api.postcodes.io/postcodes/'+((settings.homePostcode||'CO79AW').replace(/\s/g,'')));
+    const hData=await hRes.json();let hLat=51.8619169,hLon=0.9573077;
+    if(hData.status===200){hLat=hData.result.latitude;hLon=hData.result.longitude;}
+    const route=await fetch('https://router.project-osrm.org/route/v1/driving/'+hLon+','+hLat+';'+lon+','+lat+'?overview=false');
+    const rd=await route.json();
+    if(rd.code==='Ok')_vSet(p+'-miles',(rd.routes[0].distance/1609.344).toFixed(1));
+    else if(typeof cfHaversineMiles==='function')_vSet(p+'-miles',cfHaversineMiles(hLat,hLon,lat,lon).toFixed(1));
+  }catch(e){}
+}
+// Called on blur of venue name or postcode.
+async function venueLookupFull(p){
+  const nameEl=_vEl(p+'-venue-name'),pcEl=_vEl(p+'-venue-postcode'),statusEl=_vEl(p+'-postcode-status');
+  const name=(nameEl?nameEl.value:'').trim();
+  let pc=(pcEl?pcEl.value:'').trim().toUpperCase();
+  if(pcEl)pcEl.value=pc;
+  if(!pc){venueResetConfirm(p);if(statusEl)statusEl.textContent='';return;}
+  if(statusEl){statusEl.textContent='Looking up address…';statusEl.style.color='var(--ink3)';}
+  venueResetConfirm(p);
+  let line='',lat=null,lon=null,found=false;
+  // 1) Map lookup (Nominatim) — best-effort full street address
+  try{
+    const q=encodeURIComponent((name?name+', ':'')+pc);
+    const r=await fetch('https://nominatim.openstreetmap.org/search?q='+q+'&countrycodes=gb&addressdetails=1&format=json&limit=1',{headers:{'Accept-Language':'en-GB'}});
+    const arr=await r.json();
+    if(arr&&arr.length){
+      const res=arr[0],a=res.address||{};
+      const road=a.road||a.pedestrian||a.footway||'';
+      const place=a.neighbourhood||a.suburb||a.hamlet||'';
+      const town=a.town||a.city||a.village||a.municipality||'';
+      const county=a.county||a.state_district||'';
+      const post=(a.postcode||pc).toUpperCase();
+      line=[name||res.name,road,(place&&place!==town)?place:'',town,county,post].filter(Boolean).join(', ');
+      lat=parseFloat(res.lat);lon=parseFloat(res.lon);found=true;
+    }
+  }catch(e){}
+  // 2) Fallback to postcodes.io (area-level) so a valid postcode still resolves + gives miles
+  if(!found){
+    try{
+      const r=await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc.replace(/\s+/g,'')));
+      const d=await r.json();
+      if(d.status===200&&d.result){
+        const rr=d.result;
+        const village=(rr.parish&&rr.parish!==rr.admin_district)?rr.parish:'';
+        const town=rr.admin_district||'';const county=rr.admin_county||rr.region||'';
+        line=[name,village,town,county,pc].filter(Boolean).join(', ');
+        lat=rr.latitude;lon=rr.longitude;found=true;
+      }
+    }catch(e){}
+  }
+  _vSet(p+'-postcode',pc);
+  if(!found){
+    if(statusEl){statusEl.textContent='⚠ Couldn’t find that postcode automatically — please enter the full address below.';statusEl.style.color='var(--red)';}
+    _vSet(p+'-venue',name?name+', '+pc:pc);
+    venueShowConfirm(p,(name?name+', ':'')+pc,true);
+    return;
+  }
+  if(statusEl)statusEl.textContent='';
+  _vSet(p+'-venue',line);_vSet(p+'-full-address',line);
+  if(lat!=null&&lon!=null)venueCalcMiles(p,lat,lon);
+  venueShowConfirm(p,line,false);
+}
+
+// ═══════════════════════════════════════════════════
+// Saved clients on the internal New Enquiry modal (reuses the /savedClients node)
+// ═══════════════════════════════════════════════════
+let nqSavedClients={};
+function nqLoadSavedClientsList(){
+  if(!window._firebaseReady||!window._fbDb||!window._fbRef||!window._fbGet)return;
+  const db=window._fbDb,r=window._fbRef,g=window._fbGet;
+  g(r(db,'savedClients')).then(snap=>{
+    nqSavedClients=(snap&&snap.exists())?(snap.val()||{}):{};
+    const sel=document.getElementById('neq-saved-clients'),grp=document.getElementById('neq-saved-clients-group');
+    if(!sel)return;
+    const keys=Object.keys(nqSavedClients);
+    sel.innerHTML='<option value="">Select a saved client…</option>';
+    keys.sort((a,b)=>((nqSavedClients[a].lastName||'')+' '+(nqSavedClients[a].firstName||'')).localeCompare((nqSavedClients[b].lastName||'')+' '+(nqSavedClients[b].firstName||''))).forEach(k=>{
+      const c=nqSavedClients[k];const o=document.createElement('option');o.value=k;o.textContent=((c.firstName||'')+' '+(c.lastName||'')).trim()||'(unnamed)';sel.appendChild(o);
+    });
+    if(grp)grp.style.display=keys.length?'block':'none';
+  }).catch(()=>{});
+}
+function nqLoadSavedClient(id){
+  if(!id||!nqSavedClients[id])return;
+  const c=nqSavedClients[id];const set=(f,v)=>{const el=document.getElementById(f);if(el)el.value=v||'';};
+  set('neq-firstname',c.firstName);set('neq-lastname',c.lastName);set('neq-email',c.email);set('neq-mobile',c.mobile);
+  if(c.notes)set('neq-notes',c.notes);
+  if(c.businessAddress||c.businessName){
+    const b=document.getElementById('neq-business');if(b)b.checked=true;
+    const bf=document.getElementById('neq-business-fields');if(bf)bf.style.display='block';
+    set('neq-business-name',c.businessName);set('neq-business-address',c.businessAddress);
+  }
+}
+function nqSaveClient(){
+  const firstName=(document.getElementById('neq-firstname').value||'').trim();
+  const lastName=(document.getElementById('neq-lastname').value||'').trim();
+  const email=(document.getElementById('neq-email').value||'').trim();
+  const mobile=(document.getElementById('neq-mobile').value||'').trim();
+  const msg=document.getElementById('neq-save-msg');
+  const show=(t,c)=>{if(msg){msg.textContent=t;msg.style.color=c;msg.style.display='block';}};
+  if(!firstName||!lastName){show('Enter a first and last name before saving.','var(--red)');return;}
+  const hasBusiness=document.getElementById('neq-business').checked;
+  const businessName=hasBusiness?(document.getElementById('neq-business-name').value||'').trim():'';
+  const businessAddress=hasBusiness?(document.getElementById('neq-business-address').value||'').trim():'';
+  const notes=(document.getElementById('neq-notes').value||'').trim();
+  const client={firstName,lastName,email,mobile,businessName,businessAddress,notes,savedAt:new Date().toISOString()};
+  const key='client_'+(firstName+lastName+email).toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!window._firebaseReady||!window._fbDb||!window._fbSet||!window._fbRef){show('Could not save — no connection.','var(--red)');return;}
+  const db=window._fbDb,r=window._fbRef,s=window._fbSet;
+  s(r(db,'savedClients/'+key),client).then(()=>{nqSavedClients[key]=client;nqLoadSavedClientsList();show('✓ '+firstName+' '+lastName+' saved to your clients.','var(--green)');setTimeout(()=>{if(msg)msg.style.display='none';},4000);}).catch(()=>{show('Could not save — please try again.','var(--red)');});
+}
+
 function nqSubmit(){
   const fn=document.getElementById('neq-firstname').value.trim();
   const ln=document.getElementById('neq-lastname').value.trim();
@@ -5075,6 +5248,12 @@ function nqSubmit(){
   if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))errors.push('Valid email required');
   if(!eventDate)errors.push('Event date required');
   if(!eventType)errors.push('Event type required');
+  const _vn=(document.getElementById('neq-venue-name').value||'').trim();
+  const _vpc=(document.getElementById('neq-venue-postcode').value||'').trim();
+  const _vac=(document.getElementById('neq-addr-confirmed').value||'').trim();
+  if(!_vn)errors.push('Venue name required');
+  if(!_vpc)errors.push('Postcode required');
+  if(_vn&&_vpc&&!_vac)errors.push('Please confirm the address (tick &ldquo;Is this correct?&rdquo;) or enter it manually');
   const errEl=document.getElementById('neq-err');
   if(errors.length){errEl.innerHTML=errors.join('<br>');errEl.style.display='block';return;}
   errEl.style.display='none';
@@ -5089,9 +5268,8 @@ function nqSubmit(){
   const hasBusiness=document.getElementById('neq-business').checked;
   const businessName=hasBusiness?document.getElementById('neq-business-name').value.trim():'';
   const businessAddress=hasBusiness?document.getElementById('neq-business-address').value.trim():'';
-  const isManual=document.getElementById('neq-manual-toggle').checked;
-  const venue=isManual?document.getElementById('neq-manual-venue').value.trim():document.getElementById('neq-venue').value.trim();
-  const postcode=isManual?document.getElementById('neq-manual-postcode').value.trim().toUpperCase():document.getElementById('neq-postcode').value;
+  const venue=(document.getElementById('neq-full-address').value||'').trim()||(document.getElementById('neq-venue').value||'').trim()||(_vn+', '+_vpc.toUpperCase());
+  const postcode=(document.getElementById('neq-postcode').value||'').trim()||_vpc.toUpperCase();
   const miles=parseFloat(document.getElementById('neq-miles').value)||0;
   const allTimes=[...timings.matchAll(/(\d{1,2}):(\d{2})/g)];
   const startTime=allTimes.length>0?allTimes[0][1].padStart(2,'0')+':'+allTimes[0][2]:(before5pm?'16:00':'19:00');
@@ -5464,6 +5642,12 @@ function nfSubmit(){
     <div style="padding:20px 24px 32px;">
       <div style="margin-bottom:20px;">
         <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Client Details</div>
+        <div class="form-group" id="neq-saved-clients-group" style="display:none;margin-bottom:12px;">
+          <label>Saved Clients</label>
+          <select id="neq-saved-clients" onchange="nqLoadSavedClient(this.value)" style="width:100%;padding:9px 10px;border:1px solid var(--cream3);border-radius:var(--radius);font-family:inherit;font-size:14px;background:var(--white);color:var(--ink);outline:none;box-sizing:border-box;">
+            <option value="">Select a saved client…</option>
+          </select>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div class="form-group"><label>First Name *</label><input type="text" id="neq-firstname" placeholder="Jane"></div>
           <div class="form-group"><label>Last Name *</label><input type="text" id="neq-lastname" placeholder="Smith"></div>
@@ -5477,6 +5661,10 @@ function nfSubmit(){
           <div id="neq-business-fields" style="display:none;margin-top:10px;">
             <div class="form-group"><label>Business Name</label><input type="text" id="neq-business-name" placeholder="Acme Events Ltd"></div>
             <div class="form-group"><label>Business Address</label><textarea id="neq-business-address" rows="2" placeholder="123 Business Street, London EC1A 1AA" style="width:100%;padding:8px 10px;border:1px solid var(--cream3);border-radius:var(--radius);font-family:inherit;font-size:13px;resize:vertical;background:var(--white);color:var(--ink);outline:none;box-sizing:border-box;"></textarea></div>
+          </div>
+          <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="nqSaveClient()">💾 Save client for next time</button>
+            <span id="neq-save-msg" style="display:none;font-size:12px;"></span>
           </div>
         </div>
       </div>
@@ -5502,24 +5690,27 @@ function nfSubmit(){
       </div>
       <div style="margin-bottom:20px;">
         <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;">Venue</div>
-        <div id="neq-venue-auto-section">
-          <div class="form-group" style="position:relative;">
-            <label>Venue Name / Address</label>
-            <input type="text" id="neq-venue" placeholder="Start typing a venue name&#x2026;" autocomplete="off">
-            <div id="neq-ac-dropdown" class="ac-dropdown" style="display:none;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label>VENUE NAME ONLY *</label><input type="text" id="neq-venue-name" placeholder="e.g. Swynford Manor, or 12" autocomplete="off" onblur="venueLookupFull('neq')"></div>
+          <div class="form-group"><label>Postcode *</label><input type="text" id="neq-venue-postcode" placeholder="e.g. CB21 5LS" autocomplete="off" onblur="venueLookupFull('neq')" style="text-transform:uppercase;"></div>
+        </div>
+        <div id="neq-postcode-status" style="font-size:12px;color:var(--ink3);margin-top:2px;min-height:16px;"></div>
+        <div id="neq-addr-confirm" style="display:none;margin-top:6px;">
+          <label style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;">Full address</label>
+          <div id="neq-addr-line" style="font-size:14px;font-weight:600;color:var(--ink);background:var(--cream);border:1px solid var(--cream3);border-radius:var(--radius);padding:10px 12px;line-height:1.5;margin-top:4px;"></div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600;"><input type="checkbox" id="neq-addr-ok" style="width:15px;height:15px;accent-color:var(--ink);" onchange="venueAddrOk('neq',this.checked)"> Is this correct?</label>
+            <button type="button" onclick="venueAddrManual('neq')" style="background:none;border:none;color:var(--ink3);font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:0;">No &mdash; enter the full address manually</button>
           </div>
-          <div style="font-size:12px;color:var(--ink3);margin:-6px 0 8px;">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="neq-manual-toggle" style="width:14px;height:14px;accent-color:var(--ink);" onchange="nqToggleManual(this)"> Can't find it? Enter manually
-            </label>
+          <div id="neq-addr-manual-wrap" style="display:none;margin-top:8px;">
+            <textarea id="neq-full-address-manual" rows="3" placeholder="Building / street, town, county, postcode" oninput="venueSetManual('neq')" style="width:100%;padding:10px 12px;border:1px solid var(--cream3);border-radius:var(--radius);font-family:inherit;font-size:14px;resize:vertical;background:var(--white);color:var(--ink);outline:none;box-sizing:border-box;"></textarea>
           </div>
         </div>
-        <div id="neq-venue-manual-section" style="display:none;">
-          <div class="form-group"><label>Venue Name / Address</label><input type="text" id="neq-manual-venue" placeholder="Full venue name and address"></div>
-          <div class="form-group"><label>Postcode</label><input type="text" id="neq-manual-postcode" placeholder="Postcode" onblur="nqCalcMilesFromPostcode(this.value)"></div>
-        </div>
+        <input type="hidden" id="neq-venue">
         <input type="hidden" id="neq-postcode">
         <input type="hidden" id="neq-miles">
+        <input type="hidden" id="neq-full-address">
+        <input type="hidden" id="neq-addr-confirmed">
         <div id="neq-mileage-status" style="font-size:12px;color:var(--ink3);margin-top:4px;"></div>
       </div>
       <div style="margin-bottom:20px;">

@@ -834,10 +834,78 @@ body{font-family:\'DM Sans\',sans-serif;background:var(--cream);color:var(--ink)
     <img id="iqinv-logo" class="iqp-logo" src="" alt="Elijah Paul Saxophonist" style="display:none;">
     <div id="iqinv-state" class="iqp-state"><h2>Loading your invoices…</h2></div>
     <div id="iqinv-body" style="display:none;">
-      <h1>Your invoices</h1>
-      <p class="iqp-sub">Download your deposit and balance invoices below.</p>
-      <div class="iqp-card"><div class="iqp-label">Deposit invoice</div><div id="invoice-wrap-deposit"></div></div>
+      <h1>Your receipt &amp; invoice</h1>
+      <p class="iqp-sub">Download your deposit receipt and final balance invoice below.</p>
+      <div class="iqp-card"><div class="iqp-label">Deposit receipt</div><div id="invoice-wrap-deposit"></div></div>
       <div class="iqp-card"><div class="iqp-label">Balance (final) invoice</div><div id="invoice-wrap-balance"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ CALENDAR (.ics) DOWNLOAD PAGE (#ics/<token>) ═══════════ -->
+<div id="layer-ics" class="layer">
+  <div style="max-width:480px;margin:0 auto;padding:60px 20px;text-align:center;font-family:'Open Sans','Segoe UI',system-ui,sans-serif;color:#221F19;background:#F3EDE1;min-height:100vh;">
+    <img src="" id="ics-logo" alt="" style="height:52px;width:auto;margin-bottom:20px;display:none;">
+    <div id="ics-msg" style="font-size:16px;line-height:1.6;color:#4A4336;">Preparing your calendar event…</div>
+  </div>
+</div>
+
+<!-- ═══════════ BOOK A CALL PAGE (#call/<token>) ═══════════ -->
+<div id="layer-call" class="layer">
+  <style>
+    #layer-call{--iqp-cream:#F3EDE1;--iqp-white:#FBF8F2;--iqp-ink:#221F19;--iqp-ink3:#8A8068;--iqp-gold:#A87C1F;--iqp-gold-dim:#8A6A2A;--iqp-cream3:#DBCDB0;--iqp-green:#1E6A3A;--iqp-red:#B5541E;color-scheme:light only;background:var(--iqp-cream);color:var(--iqp-ink);font-family:'Open Sans','Segoe UI',system-ui,sans-serif;min-height:100vh;}
+    #layer-call .iqp-wrap{max-width:560px;margin:0 auto;padding:16px 16px 60px;}
+    #layer-call .iqp-logo{display:block;height:60px;width:auto;margin:14px auto 6px;}
+    #layer-call h1{font-weight:700;font-size:24px;margin:4px 0 2px;text-align:center;}
+    #layer-call .iqp-sub{color:var(--iqp-ink3);font-size:14px;margin:0 0 18px;text-align:center;}
+    #layer-call .iqp-card{background:var(--iqp-white);border:1px solid var(--iqp-cream3);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(60,48,20,0.08);}
+    #layer-call label.fl{display:block;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--iqp-ink3);margin:0 0 6px;}
+    #layer-call select,#layer-call input[type=date],#layer-call input[type=time]{font-family:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--iqp-cream3);border-radius:8px;background:var(--iqp-white);color:var(--iqp-ink);outline:none;box-sizing:border-box;}
+    #layer-call select:focus,#layer-call input:focus{border-color:var(--iqp-gold);}
+    #layer-call .full{width:100%;}
+    #layer-call .slot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+    #layer-call .slot .to{color:var(--iqp-ink3);font-size:13px;}
+    #layer-call .iqp-btn{font-family:inherit;font-weight:700;border-radius:8px;cursor:pointer;border:1px solid transparent;}
+    #layer-call .iqp-btn-add{background:var(--iqp-white);border:1px dashed var(--iqp-gold);color:var(--iqp-gold-dim);padding:9px 14px;font-size:13px;}
+    #layer-call .iqp-btn-add:disabled{opacity:.5;cursor:not-allowed;}
+    #layer-call .iqp-btn-submit{background:var(--iqp-gold);color:#fff;padding:14px 20px;font-size:16px;width:100%;}
+    #layer-call .iqp-btn-submit:hover{background:var(--iqp-gold-dim);}
+    #layer-call .rm{background:none;border:none;color:var(--iqp-red);font-size:12px;cursor:pointer;font-family:inherit;}
+    #layer-call .err{color:var(--iqp-red);font-size:13px;margin-top:10px;min-height:16px;}
+    #layer-call .iqp-state{text-align:center;padding:48px 20px;color:var(--iqp-ink3);}
+    #layer-call .iqp-state h2{color:var(--iqp-ink);font-size:20px;margin:0 0 8px;}
+  </style>
+  <div class="iqp-wrap">
+    <img id="call-logo" class="iqp-logo" src="" alt="Elijah Paul Saxophonist" style="display:none;">
+    <div id="call-state" class="iqp-state"><h2>Loading…</h2></div>
+    <div id="call-form" style="display:none;">
+      <h1>Book a call</h1>
+      <p class="iqp-sub">Let me know how and when you'd like to chat, and I'll be in touch.</p>
+      <div class="iqp-card">
+        <label class="fl">Preferred type of call</label>
+        <select id="call-type" class="full">
+          <option value="Phone call">Phone call</option>
+          <option value="WhatsApp call">WhatsApp call</option>
+          <option value="Zoom video call">Zoom video call</option>
+          <option value="WhatsApp video call">WhatsApp video call</option>
+          <option value="Facetime video call">Facetime video call</option>
+        </select>
+      </div>
+      <div class="iqp-card">
+        <label class="fl">Times you're available</label>
+        <p class="iqp-sub" style="text-align:left;margin:-2px 0 12px;">Add up to 3 times that suit you.</p>
+        <div id="call-slots"></div>
+        <button class="iqp-btn iqp-btn-add" id="call-add-btn" onclick="callAddSlot()">+ Add another time</button>
+      </div>
+      <div class="iqp-card">
+        <label class="fl">Who calls who?</label>
+        <select id="call-direction" class="full">
+          <option value="I want Elijah to call me">I want Elijah to call me</option>
+          <option value="I will call Elijah">I will call Elijah</option>
+        </select>
+      </div>
+      <button class="iqp-btn iqp-btn-submit" id="call-submit-btn" onclick="callSubmit()">Submit</button>
+      <div class="err" id="call-err"></div>
     </div>
   </div>
 </div>
@@ -1770,6 +1838,10 @@ function init(){
   if(hash.startsWith('#quote/')){showQuotePage();return;}
   // #invoices/<token> — client-facing invoice download page (no login)
   if(hash.startsWith('#invoices/')){showInvoicePage();return;}
+  // #ics/<token> — one-tap calendar event download (no login)
+  if(hash.startsWith('#ics/')){showIcsDownload();return;}
+  // #call/<token> — client "book a call" page (no login)
+  if(hash.startsWith('#call/')){showCallPage();return;}
   // #reset/<token> — one-tap safety-net reset from the day-6 reminder email
   if(hash.startsWith('#reset/')){handleSafetyReset(hash.slice('#reset/'.length));return;}
   // #import/<payload> — recover an enquiry from a notification email link
@@ -2712,10 +2784,35 @@ Elijah`;
 
   el.innerHTML=`<div class="quote-output-header">
     <h3>Booking Confirmation Email</h3>
-    <button class="btn btn-secondary btn-sm" onclick="copyById('booking-email-out')">Copy Email</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-sm" onclick="copyById('booking-email-out')">Copy Email</button>
+      <button class="btn btn-primary btn-sm" onclick="sendInstantQuoteForBooking()" title="Email this client the 4 instant-book options instead">⚡ Send Instant Quote</button>
+    </div>
   </div>
+  <div style="font-size:11px;color:var(--ink3);background:var(--cream);border:1px solid var(--cream3);border-radius:8px;padding:8px 10px;margin:8px 0 12px;line-height:1.5;">⚡ <strong>Send Instant Quote</strong> emails this client the 4 bookable options instead of this manual email — they pick a package, set their times and pay the deposit, which moves them to Deposit Pending automatically.</div>
   <div class="quote-output" id="booking-email-out">${body}</div>
   <p style="font-size:11px;color:var(--ink3);margin-top:8px;">To: <a href="mailto:${esc(b.email)}" style="color:var(--gold-dim);">${esc(b.email)}</a></p>`;
+}
+// Send the 4-option instant-quote email for an existing (non-instant) enquiry
+function sendInstantQuoteForBooking(){
+  const b=bookings.find(function(x){return x&&x.id===currentBookingId;});
+  if(!b){showToast('No booking selected.','error');return;}
+  if(/other event/i.test(b.eventType||'')){showToast('Instant Quote isn’t available for “Other Event”.','error');return;}
+  const quotes=calcAllQuotes(b);
+  if(!quotes||!quotes.length){showToast('Could not calculate quotes — check your pricing settings.','error');return;}
+  if(b.instantQuoteToken&&!confirm('This enquiry already has an instant quote link. Send a new one? The previous link will be replaced.'))return;
+  const token=genToken();
+  if(b.stage==='enquiry')b.stage='quote';
+  b.instantQuoteToken=token;
+  b.instantQuotes=quotes.map(function(q){return {duration:q.duration,price:q.price,deposit:q.deposit};});
+  b.instantQuoteResponded=false;
+  saveData();renderPipeline();
+  showToast('Sending instant quote…','info',2000);
+  Promise.resolve()
+    .then(function(){return saveInstantQuoteNode(b,quotes,token);})
+    .then(function(){return sendInstantQuoteEmail(b,quotes,token);})
+    .then(function(){showToast('⚡ Instant quote emailed to '+b.email,'success',4000);})
+    .catch(function(err){showToast('Saved, but sending failed: '+((err&&err.text)||(err&&err.message)||err),'error',6000);});
 }
 
 // 10% discount email — strikes through original quotes, shows discounted ones.
@@ -3325,7 +3422,11 @@ function renderInvoices(b){
       </div>
     </div>`;
   }
-  document.getElementById('invoice-deposit').innerHTML=iHtml('deposit');
+  // Instant-quote bookings: the client paid a deposit, so offer the client Deposit Receipt page too
+  const receiptLink=b.instantQuoteToken
+    ?'<div style="margin-bottom:12px;padding:10px 12px;background:var(--cream);border:1px solid var(--cream3);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span style="font-size:12px;color:var(--ink3);">Instant booking — the client paid a deposit. Their <strong>Deposit Receipt</strong> &amp; final invoice are here if you need to resend:</span><a href="'+(window.location.origin+window.location.pathname)+'#invoices/'+b.instantQuoteToken+'" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration:none;white-space:nowrap;">⬇ Deposit Receipt</a></div>'
+    :'';
+  document.getElementById('invoice-deposit').innerHTML=receiptLink+iHtml('deposit');
   document.getElementById('invoice-balance').innerHTML=iHtml('balance');
 }
 function downloadInvoicePDF(type, refNum){
@@ -4378,7 +4479,7 @@ function autoFillTestEnquiry(){
 // INIT
 // ═══════════════════════════════════════════════════
 // init and getHashService defined above
-window.addEventListener('hashchange',()=>{if(window.location.hash.startsWith('#book'))showBookingForm(getHashService());else if(window.location.hash.startsWith('#quote/'))showQuotePage();else if(window.location.hash.startsWith('#invoices/'))showInvoicePage();});
+window.addEventListener('hashchange',()=>{const h=window.location.hash;if(h.startsWith('#book'))showBookingForm(getHashService());else if(h.startsWith('#quote/'))showQuotePage();else if(h.startsWith('#invoices/'))showInvoicePage();else if(h.startsWith('#ics/'))showIcsDownload();else if(h.startsWith('#call/'))showCallPage();});
 if(document.readyState==='loading'){
   document.addEventListener('DOMContentLoaded',()=>{init();runAutoArchiveCheck();});
 } else {
@@ -4592,6 +4693,8 @@ function saveInstantQuoteNode(b,quotes,token){
     firstName:b.firstName||'',lastName:b.lastName||'',email:b.email||'',mobile:b.mobile||'',
     eventType:b.eventType||'',eventDate:b.eventDate||'',venue:b.venue||'',postcode:b.postcode||'',
     service:b.service||'',paRequired:b.paRequired!==false,
+    // 2nd-gig conditioning: suffix 02 if the enquiry is flagged a second gig, OR the date is in Free Up A Date
+    invoiceSuffix:(((typeof freedDates!=='undefined'&&Array.isArray(freedDates)&&freedDates.indexOf(b.eventDate)>=0))||(b.invoiceNumber&&/02$/.test(b.invoiceNumber)))?'02':'01',
     quotes:quotes.map(function(q){return {duration:q.duration,price:q.price,deposit:q.deposit};}),
     // Snapshot everything the client-facing invoice page + confirmation email need (no auth/settings read).
     invoiceInfo:{
@@ -4607,7 +4710,13 @@ function saveInstantQuoteNode(b,quotes,token){
 function sendInstantQuoteEmail(b,quotes,token){
   const html=buildInstantQuoteEmailHtml(b,quotes,token);
   const subject='Your Saxophone Quote — '+(b.eventType||'Event')+(b.eventDate?' · '+new Date(b.eventDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'');
-  return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:b.email,to_name:b.firstName,subject:subject,message:html,html_message:html,reply_to:settings.email||MY_EMAIL});
+  return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:b.email,to_name:b.firstName,subject:subject,message:html,html_message:html,reply_to:settings.email||MY_EMAIL})
+    .then(function(res){
+      // Copy to the owner so they have a record the quote went out
+      var who=((b.firstName||'')+' '+(b.lastName||'')).trim()||b.email;
+      var ownerHtml='<div style="font-family:Arial,sans-serif;font-size:14px;color:#333;line-height:1.6;"><p>✅ <strong>Instant Quote successfully sent!</strong></p><p>An instant quote was emailed to <strong>'+who+'</strong> ('+(b.email||'')+') for their '+(b.eventType||'event')+(b.eventDate?' on '+new Date(b.eventDate+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'')+'.</p><p>A copy of what they received is below.</p><hr style="border:none;border-top:1px solid #ddd;margin:16px 0;">'+html+'</div>';
+      return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:settings.email||MY_EMAIL,to_name:'Elijah',subject:'Instant Quote successfully sent! — '+who,message:ownerHtml,html_message:ownerHtml,reply_to:settings.email||MY_EMAIL}).catch(function(){}).then(function(){return res;});
+    });
 }
 
 
@@ -4623,14 +4732,32 @@ const IQP_WEDDING_PARTS=[
   {v:'Ceremony Entrance Song ONLY', fixed:5},
   {v:'Ceremony Exit Song ONLY', fixed:5},
   {v:'Reception Drinks (after ceremony)'},
-  {v:'Wedding Breakfast Entrance Song', fixed:5},
+  {v:'Wedding Breakfast Entrance Song', fixed:5, once:true},
   {v:'Wedding Breakfast'},
   {v:'Cocktail Hour (between Wedding Breakfast, before your first dance)'},
-  {v:'First Dance', fixed:5},
+  {v:'First Dance', fixed:5, once:true},
   {v:'Wedding Party alongside your DJ'}
 ];
 const IQP_CEREMONY_GROUP=['Ceremony','Ceremony Entrance Song ONLY','Ceremony Exit Song ONLY'];
 const IQP_MINS=[0,5,10,15,20,25,30,35,40,45,50,55];
+// Adjacent parts that run straight on with no 10-minute break between them
+const IQP_NO_GAP_PAIRS=[['Wedding Breakfast Entrance Song','Wedding Breakfast'],['First Dance','Wedding Party alongside your DJ']];
+function iqpGapAfter(prevPart,curPart){
+  for(const pr of IQP_NO_GAP_PAIRS){if(prevPart===pr[0]&&curPart===pr[1])return 0;}
+  return IQP_SET_GAP;
+}
+// Max duration for set i. The LAST set is capped to the package time still unallocated,
+// so the client can't overrun the package they chose.
+function iqpMaxSetDur(i){
+  let cap=IQP_MAX_SET;
+  const pkg=(typeof iqpPkgMins==='function')?iqpPkgMins():0;
+  if(i===IQP.sets.length-1&&pkg){
+    const others=IQP.sets.reduce((a,o,j)=>a+(j===i?0:iqpSetDuration(o)),0);
+    const remain=pkg-others;
+    cap=Math.min(IQP_MAX_SET,remain>0?remain:0);
+  }
+  return cap;
+}
 
 function iqpBlankSet(){return {part:'',sH:null,sM:null,eH:null,eM:null};}
 function iqpIsWedding(){return /wedding/i.test(IQP.eventType);}
@@ -4655,9 +4782,10 @@ function iqpPad(m){return String(m).padStart(2,'0');}
 function iqpMinStartTotalFor(i){
   if(i===0)return IQP_START_MIN_IDX*60;
   const p=IQP.sets[i-1],fx=iqpFixedFor(p);
-  if(fx){if(iqpHasStart(p))return iqpStartTotal(p)+fx+IQP_SET_GAP;}
-  else{if(iqpHasEnd(p))return iqpEndTotal(p)+IQP_SET_GAP;}
-  return iqpHasStart(p)?iqpStartTotal(p)+IQP_SET_GAP:IQP_START_MIN_IDX*60;
+  const gap=iqpGapAfter(p.part,IQP.sets[i].part);
+  if(fx){if(iqpHasStart(p))return iqpStartTotal(p)+fx+gap;}
+  else{if(iqpHasEnd(p))return iqpEndTotal(p)+gap;}
+  return iqpHasStart(p)?iqpStartTotal(p)+gap:IQP_START_MIN_IDX*60;
 }
 function iqpStartOptionsFor(i,s){
   const minStart=iqpMinStartTotalFor(i);
@@ -4668,8 +4796,8 @@ function iqpStartOptionsFor(i,s){
   if(s.sH!=null){IQP_MINS.forEach(m=>{const t=s.sH*60+m;if(t>=minStart&&t<=maxStart)minH+=iqpOpt(m,':'+iqpPad(m),s.sM===m);});}
   return {hourH,minH};
 }
-function iqpEndOptionsFor(s){
-  const minEnd=iqpStartTotal(s)+IQP_MIN_SET,maxEnd=Math.min(IQP_END_MAX_TOTAL,iqpStartTotal(s)+IQP_MAX_SET);
+function iqpEndOptionsFor(s,i){
+  const minEnd=iqpStartTotal(s)+IQP_MIN_SET,maxEnd=Math.min(IQP_END_MAX_TOTAL,iqpStartTotal(s)+iqpMaxSetDur(i));
   let hourH='<option value="">Hr</option>';
   for(let H=s.sH;H<=Math.floor(maxEnd/60);H++){if(IQP_MINS.some(m=>{const t=H*60+m;return t>=minEnd&&t<=maxEnd;}))hourH+=iqpOpt(H,iqpHrLabel(H),s.eH===H);}
   let minH='<option value="">Min</option>';
@@ -4684,7 +4812,7 @@ function iqpNormalizeSets(){
     if(fx){s.eH=null;s.eM=null;}
     else if(iqpHasEnd(s)){
       if(!iqpHasStart(s)){s.eH=null;s.eM=null;}
-      else{const t=iqpEndTotal(s);if(t<iqpStartTotal(s)+IQP_MIN_SET||t>iqpStartTotal(s)+IQP_MAX_SET||t>IQP_END_MAX_TOTAL){s.eH=null;s.eM=null;}}
+      else{const t=iqpEndTotal(s);if(t<iqpStartTotal(s)+IQP_MIN_SET||t>iqpStartTotal(s)+iqpMaxSetDur(i)||t>IQP_END_MAX_TOTAL){s.eH=null;s.eM=null;}}
     }
   }
 }
@@ -4719,7 +4847,7 @@ function iqpRenderSets(){
       }else{endPart='<span class="iqp-to">to</span><span style="color:var(--iqp-ink3);">(auto)</span>';}
     }else{
       const disabled=!iqpHasStart(s);
-      const eo=iqpHasStart(s)?iqpEndOptionsFor(s):{hourH:'<option value="">Hr</option>',minH:'<option value="">Min</option>'};
+      const eo=iqpHasStart(s)?iqpEndOptionsFor(s,i):{hourH:'<option value="">Hr</option>',minH:'<option value="">Min</option>'};
       const eHour='<select '+(disabled?'disabled':'')+' onchange="iqpUpd('+i+',\'eH\',this.value)">'+eo.hourH+'</select>';
       const eMin='<select '+(s.eH==null?'disabled':'')+' onchange="iqpUpd('+i+',\'eM\',this.value)">'+eo.minH+'</select>';
       endPart='<span class="iqp-to">to</span>'+eHour+eMin;
@@ -4821,6 +4949,19 @@ function iqpLoadNode(){
     document.getElementById('iqp-form').style.display='block';
   }).catch(function(e){iqpShowState('Something went wrong','Please reload the page. ('+((e&&e.message)||e)+')');});
 }
+// Calendar/provisional set-times, grouped by cleaned part name:
+//   "\nReception Drinks: 15:00-15:30, 15:40-16:10\nFirst Dance: 19:00-19:05"
+// Non-weddings get a simple comma list. Brackets and "(…)"/"alongside your DJ" are stripped.
+function iqpGroupedTimings(setList,isWedding){
+  if(!isWedding)return setList.map(function(s){return s.start+'-'+s.end;}).join(', ');
+  const order=[],map={};
+  setList.forEach(function(s){
+    const name=(typeof confStripPart==='function'?confStripPart(s.part):s.part)||'Set';
+    if(!(name in map)){map[name]=[];order.push(name);}
+    map[name].push(s.start+'-'+s.end);
+  });
+  return '\n'+order.map(function(n){return n+': '+map[n].join(', ');}).join('\n');
+}
 function iqpSubmit(){
   const err=document.getElementById('iqp-err');err.textContent='';
   for(let i=0;i<IQP.sets.length;i++){
@@ -4847,7 +4988,7 @@ function iqpSubmit(){
     submittedAt:new Date().toISOString(),
     pkgDuration:q.duration,pkgMins:cap,pkgLabel:iqpPkgLabel(q.duration),
     fee:q.price,deposit:q.deposit,service:IQP.service,eventType:IQP.eventType,
-    sets:setList,provisionalTimings:lines24.join('\n'),setTimesFriendly:linesFriendly.join('\n'),
+    sets:setList,provisionalTimings:iqpGroupedTimings(setList,iqpShowParts()),setTimesFriendly:linesFriendly.join('\n'),
     depositPaid:true,depositPaidMock:true
   };
   const submit=document.getElementById('iqp-submit-btn');submit.disabled=true;submit.textContent='Processing…';
@@ -4856,8 +4997,12 @@ function iqpSubmit(){
     .then(function(){return s(r(db,'instantQuotes/'+IQP.token+'/response'),resp);})
     .then(function(){return s(r(db,'instantQuotes/'+IQP.token+'/status'),'responded');})
     .then(function(){
-      // Fire the post-deposit confirmation email the instant the deposit is paid.
+      // Fire the post-deposit confirmation email to the client the instant the deposit is paid.
       return sendConfirmationEmail(IQP.node,resp,IQP.token).catch(function(e){console.warn('Confirmation email failed:',e);});
+    })
+    .then(function(){
+      // And the Booking Confirmed email to the owner, with a calendar download link.
+      return sendOwnerBookingConfirmed(IQP.node,resp,IQP.token).catch(function(e){console.warn('Owner email failed:',e);});
     })
     .then(function(){iqpShowConfirmed(resp);})
     .catch(function(e){submit.disabled=false;submit.textContent='Submit & pay deposit';err.textContent='Couldn’t submit — please try again. ('+((e&&e.message)||e)+')';});
@@ -4865,13 +5010,25 @@ function iqpSubmit(){
 function iqpShowConfirmed(resp){
   document.getElementById('iqp-form').style.display='none';
   const s=document.getElementById('iqp-state');s.style.display='block';
+  const node=IQP.node||{};
+  const origin=window.location.origin+window.location.pathname;
+  const isWedding=/wedding/i.test(node.eventType||resp.eventType||'');
+  const venue=node.venue||'';
+  const rows=(resp.sets||[]).map(function(ss,i){
+    const label=(typeof confTimingLabel==='function')?confTimingLabel(i,ss.part,isWedding):('Set '+(i+1));
+    const t=(typeof conf12h==='function')?(conf12h(ss.start)+' to '+conf12h(ss.end)):(ss.start+'–'+ss.end);
+    return '<tr><td style="padding:3px 12px 3px 0;font-weight:700;color:var(--iqp-ink);white-space:nowrap;vertical-align:top;">'+label+':</td><td style="padding:3px 0;color:var(--iqp-ink2);">'+t+'</td></tr>';
+  }).join('');
   s.innerHTML='<div class="iqp-mock-tag">⚡ DEMO — deposit payment is simulated</div>'+
     '<h2>Thank you — you’re booked in! ✓</h2>'+
-    '<p>I’ve got your '+resp.pkgLabel+' booking for your '+(resp.eventType||'event')+'.<br>Deposit: £'+resp.deposit+' &nbsp;·&nbsp; Total: £'+resp.fee+'</p>'+
-    '<div class="iqp-pay" style="text-align:left;max-width:440px;margin:16px auto 0;"><strong>Your set times</strong><br>'+resp.setTimesFriendly.replace(/\n/g,'<br>')+'</div>'+
-    '<p style="margin:18px auto 14px;font-size:14px;max-width:440px;">I’ve just emailed you a confirmation with your set timings, your invoices, and links to choose your songs. Keep an eye on your inbox!</p>'+
-    '<p style="margin:0 auto;max-width:440px;"><a href="'+(window.location.origin+window.location.pathname)+'#invoices/'+IQP.token+'" class="iqp-btn iqp-btn-submit" style="display:inline-block;text-decoration:none;padding:12px 22px;width:auto;">⬇ Download your invoices</a></p>'+
-    '<p style="margin-top:14px;font-size:11px;color:var(--iqp-ink3);max-width:440px;margin-left:auto;margin-right:auto;">Demo: the deposit payment is simulated. In the live version you’d pay the deposit here first.</p>';
+    '<p style="max-width:460px;margin:0 auto 4px;">Thank you for paying the deposit and booking me in to perform at your '+(resp.eventType||node.eventType||'event')+'! Deposit paid: £'+resp.deposit+' &nbsp;·&nbsp; Total: £'+resp.fee+'</p>'+
+    '<div class="iqp-pay" style="text-align:left;max-width:460px;margin:16px auto 0;">'+
+      (venue?'<div style="margin-bottom:10px;"><strong>Venue:</strong> '+venue+'</div>':'')+
+      '<strong>Timings</strong><table cellpadding="0" cellspacing="0" style="margin:6px 0 0;border-collapse:collapse;">'+rows+'</table></div>'+
+    '<p style="margin:18px auto 14px;font-size:14px;max-width:460px;">I’ve just emailed you a confirmation with your set timings, your receipt and invoice, links to choose your songs, and a link to book in a call. Keep an eye on your inbox!</p>'+
+    '<p style="margin:0 auto 10px;max-width:460px;"><a href="'+origin+'#invoices/'+IQP.token+'" class="iqp-btn iqp-btn-submit" style="display:inline-block;text-decoration:none;padding:12px 22px;width:auto;">⬇ Download receipt &amp; invoice</a></p>'+
+    '<p style="margin:0 auto;max-width:460px;"><a href="'+origin+'#call/'+IQP.token+'" style="display:inline-block;text-decoration:none;padding:11px 20px;border:1px solid var(--iqp-gold);color:var(--iqp-gold-dim);font-weight:700;border-radius:8px;">📞 Book in a call</a></p>'+
+    '<p style="margin-top:14px;font-size:11px;color:var(--iqp-ink3);max-width:460px;margin-left:auto;margin-right:auto;">Demo: the deposit payment is simulated. In the live version you’d pay the deposit here first.</p>';
 }
 
 
@@ -4947,16 +5104,18 @@ function buildConfirmationEmailHtml(node,resp,token){
     const lead=i===0?'When you’re ready to decide, please use this link to select songs for the ':'This link for the ';
     return '<p style="margin:0 0 10px;font-size:14px;line-height:1.7;color:#333;">'+lead+'<strong>'+label+'</strong>: '+A(link,'select songs')+'</p>';
   }).join('');
-  const djPara=hasDJ?P('Please let your DJ know that I’ll be performing alongside them! Happy to chat to them before the day to discuss requirements if you can share their details with me, or mine with them. You can also send them this link which has all the info they should need: '+A('https://www.elijahpaul.com/fordjs','https://www.elijahpaul.com/fordjs')):'';
+  const callUrl=origin+'#call/'+token;
+  const venueAddr=node.venue||'';
   const body=
     P('Hi '+first+',')+
-    P('Yes that’s received, thanks so much! Really looking forward to playing for you '+timeUntil+'!')+
-    P('Here are the set timings you have chosen:')+
-    '<table cellpadding="0" cellspacing="0" style="margin:0 0 14px;border-collapse:collapse;">'+timingRows+'</table>'+
-    P('Please email, call or text me if you would like to change these timings. You are welcome to change these up to 2 days before and I’m happy to be relatively flexible on the day too.')+
+    P('Thank you for paying the deposit and booking me in to perform at your '+eventType+'! Really looking forward to playing for you '+timeUntil+'!')+
+    P('This is what has been booked in:')+
+    '<p style="margin:0 0 10px;font-size:14px;line-height:1.7;color:#333;"><strong>Venue:</strong> '+(venueAddr||'—')+'</p>'+
+    '<p style="margin:0 0 4px;font-size:14px;line-height:1.7;color:'+INK+';font-weight:700;">Timings:</p>'+
+    '<table cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-collapse:collapse;">'+timingRows+'</table>'+
+    P('I would love to set up a call with you so we can talk properly and discuss anything you might like over the phone. You can book in a call or video call with me using this link here: '+A(callUrl,'book a call or video call'))+
     P('The final balance can be paid at any time from now up to 14 days after the performance '+A(stripeUrl,'here')+', or in cash on the day if at all easier.')+
-    P('The invoice for the deposit you have just paid, as well as the invoice for the final amount can both be downloaded '+A(invoiceUrl,'here')+'.')+
-    djPara+
+    P('The receipt for the deposit you have just paid, as well as the invoice for the final amount can both be downloaded '+A(invoiceUrl,'here')+'.')+
     P('Send me what songs you would like me to play for you once you know!')+
     linkLines+
     P('You can choose any songs you like by searching for them on the “Search Any Song” tab and clicking the + next to the song to add them to the setlist. If you’re short for ideas or want a sample setlist as a starting point, you can choose from the “My Repertoire” tab.')+
@@ -4974,6 +5133,88 @@ function sendConfirmationEmail(node,resp,token){
   const subject='Booking confirmed — '+(node.eventType||'your event')+(dateStr?' · '+dateStr:'');
   const replyTo=(node.invoiceInfo&&node.invoiceInfo.email)||MY_EMAIL;
   return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:node.email,to_name:node.firstName,subject:subject,message:html,html_message:html,reply_to:replyTo});
+}
+
+
+// ───────── Owner "Booking Confirmed" email + calendar (.ics) download link ─────────
+function _icsEsc(s){return (s||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function buildIcsFromNode(node){
+  const resp=node.response||{};const sets=resp.sets||[];
+  const date=node.eventDate||'';const ymd=date.replace(/-/g,'');
+  const startHM=(sets[0]&&sets[0].start)||'19:00';
+  const endHM=(sets.length?sets[sets.length-1].end:'20:00')||'20:00';
+  const toMin=function(t){const m=(''+t).match(/(\d{1,2}):(\d{2})/);return m?parseInt(m[1],10)*60+parseInt(m[2],10):0;};
+  let endYmd=ymd;
+  if(toMin(endHM)<=toMin(startHM)){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+1);endYmd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+  const titleLabels={sax_bt:'SOLO SAX',sax_dj:'SAX AND DJ',combo:'SOLO SAX AND DJ'};
+  const fullName=((node.firstName||'')+' '+(node.lastName||'')).trim();
+  const summary=(titleLabels[node.service]||'PERFORMANCE')+' — '+fullName+(resp.fee?' — £'+resp.fee:'');
+  const dur=resp.pkgDuration?(resp.pkgDuration===1?'60x minutes:':resp.pkgDuration===1.5?'90x minutes:':(resp.pkgDuration%1===0?resp.pkgDuration+'x hours:':Math.round(resp.pkgDuration*60)+'x minutes:')):'';
+  const descLines=['Event Type: '+(node.eventType||''),'Exact Location: '+(node.venue||''),'Set times: '+dur+(resp.provisionalTimings||''),'Email: '+(node.email||''),'Phone: '+(node.mobile||''),'Deposit Paid: £'+(resp.deposit||''),'Fee: £'+(resp.fee||'')];
+  const dtStart=ymd+'T'+startHM.replace(':','')+'00';
+  const dtEnd=endYmd+'T'+endHM.replace(':','')+'00';
+  const n=new Date();const z=function(x){return String(x).padStart(2,'0');};
+  const dtStamp=n.getUTCFullYear()+z(n.getUTCMonth()+1)+z(n.getUTCDate())+'T'+z(n.getUTCHours())+z(n.getUTCMinutes())+z(n.getUTCSeconds())+'Z';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Elijah Paul//Booking//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+(node.bookingId||'iq')+'-'+(resp.submittedAt||Date.now())+'@elijahpaul.com','DTSTAMP:'+dtStamp,'DTSTART:'+dtStart,'DTEND:'+dtEnd,'SUMMARY:'+_icsEsc(summary),'LOCATION:'+_icsEsc(node.venue||''),'DESCRIPTION:'+_icsEsc(descLines.join('\n')),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function _triggerDownload(content,filename,mime){
+  try{const blob=new Blob([content],{type:mime||'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},800);}catch(e){}
+}
+function showIcsDownload(){
+  showLayer('layer-ics');
+  const token=(window.location.hash.replace(/^#ics\//,'').split('/')[0]||'').trim();
+  const msg=document.getElementById('ics-msg');
+  if(!token){if(msg)msg.textContent='This link looks incomplete.';return;}
+  if(msg)msg.textContent='Preparing your calendar event…';
+  const go=function(tries){
+    if(window._firebaseReady&&window._fbDb&&window._fbGet&&window._fbRef){
+      window._fbGet(window._fbRef(window._fbDb,'instantQuotes/'+token)).then(function(snap){
+        if(!snap.exists()||!snap.val().response){if(msg)msg.textContent='Booking not found.';return;}
+        const node=snap.val();const ics=buildIcsFromNode(node);
+        const fname=(((node.firstName||'')+'-'+(node.lastName||'')+'-'+(node.eventDate||'')).replace(/[^A-Za-z0-9\-]/g,'')||'booking')+'.ics';
+        _triggerDownload(ics,fname,'text/calendar');
+        window._icsAgain=function(){_triggerDownload(ics,fname,'text/calendar');};
+        if(msg)msg.innerHTML='✓ Your calendar event has downloaded.<br><br><button onclick="window._icsAgain&&window._icsAgain()" style="font-family:inherit;font-size:14px;font-weight:700;padding:10px 18px;border:1px solid #A87C1F;background:#A87C1F;color:#fff;border-radius:8px;cursor:pointer;">⬇ Download again</button>';
+      }).catch(function(){if(msg)msg.textContent='Something went wrong — please reload.';});
+      return;
+    }
+    if(tries>40){if(msg)msg.textContent='Can’t connect — please reload the page.';return;}
+    setTimeout(function(){go(tries+1);},150);
+  };
+  go(0);
+}
+function buildOwnerBookingConfirmedEmail(node,resp,token){
+  const ACCENT='#A59B7C',CREAM='#FAF8F3',INK='#1A1814',sName='Elijah Paul';
+  const origin=window.location.origin+window.location.pathname;
+  const icsUrl=origin+'#ics/'+token, wsUrl=window.location.origin+window.location.pathname;
+  const fullName=((node.firstName||'')+' '+(node.lastName||'')).trim();
+  const eventType=node.eventType||'event';
+  const isWedding=/wedding/i.test(eventType);
+  const dateLong=node.eventDate?new Date(node.eventDate+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'TBC';
+  const sets=resp.sets||[];
+  const timingRows=sets.map(function(s,i){const label=confTimingLabel(i,s.part,isWedding);return '<tr><td style="padding:3px 12px 3px 0;font-weight:700;color:'+INK+';white-space:nowrap;vertical-align:top;">'+label+':</td><td style="padding:3px 0;color:#333;">'+conf12h(s.start)+' to '+conf12h(s.end)+'</td></tr>';}).join('');
+  const P=function(t){return '<p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#333;">'+t+'</p>';};
+  const A=function(h,t){return '<a href="'+h+'" style="color:'+ACCENT+';">'+t+'</a>';};
+  const body=
+    P('Hi Elijah,')+
+    P('<strong>'+fullName+'</strong> has paid the deposit and has booked you in for their '+eventType+' on '+dateLong+'. Download the calendar event '+A(icsUrl,'here')+'.')+
+    P('This is what has been booked in:')+
+    '<p style="margin:0 0 6px;font-size:14px;color:#333;"><strong>Client Name:</strong> '+fullName+'</p>'+
+    '<p style="margin:0 0 10px;font-size:14px;color:#333;"><strong>Venue:</strong> '+(node.venue||'—')+'</p>'+
+    '<p style="margin:0 0 4px;font-size:14px;font-weight:700;color:'+INK+';">Timings:</p>'+
+    '<table cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-collapse:collapse;">'+timingRows+'</table>'+
+    '<p style="margin:0 0 4px;font-size:14px;color:#333;"><strong>Fee:</strong> £'+(resp.fee||'')+'</p>'+
+    '<p style="margin:0 0 14px;font-size:14px;color:#333;"><strong>Deposit Paid:</strong> £'+(resp.deposit||'')+'</p>'+
+    P('Go to the '+A(wsUrl,'workstation')+' now to complete the booking and download the invoices.');
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head><body style="margin:0;padding:0;background:'+CREAM+';font-family:\'Open Sans\',\'Segoe UI\',Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:'+CREAM+';padding:32px 16px;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);"><tr><td height="5" style="background:'+ACCENT+';font-size:0;">&nbsp;</td></tr><tr><td align="center" style="padding:30px 24px 18px;background:'+CREAM+';"><img src="'+EMAIL_LOGO_URI+'" alt="'+sName+'" width="120" style="display:block;margin:0 auto 10px;width:120px;height:auto;"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#AAA;">Booking Confirmed · Deposit Paid</p></td></tr><tr><td height="3" style="background:'+ACCENT+';font-size:0;">&nbsp;</td></tr><tr><td style="padding:26px 32px;">'+body+'</td></tr><tr><td style="padding:14px 32px;background:'+CREAM+';border-top:1px solid #EEE;text-align:center;"><p style="margin:0;font-size:11px;color:#BBB;letter-spacing:0.05em;">'+sName+' · Workstation</p></td></tr></table></td></tr></table></body></html>';
+}
+function sendOwnerBookingConfirmed(node,resp,token){
+  if(typeof emailjs==='undefined')return Promise.resolve();
+  const html=buildOwnerBookingConfirmedEmail(node,resp,token);
+  const fullName=((node.firstName||'')+' '+(node.lastName||'')).trim()||node.email;
+  const dateStr=node.eventDate?new Date(node.eventDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+  const to=(node.invoiceInfo&&node.invoiceInfo.email)||MY_EMAIL;
+  return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:to,to_name:'Elijah',subject:'✅ Booking Confirmed — '+fullName+(dateStr?' · '+dateStr:''),message:html,html_message:html,reply_to:to});
 }
 
 // ───────── Client invoice-download page (#invoices/<token>) ─────────
@@ -5001,48 +5242,134 @@ function iqinvLoad(){
     const node=snap.val();
     if(!node.response||!node.response.submittedAt){iqinvState('Not ready yet','Your invoices will be available here once your deposit has been paid.');return;}
     IQINV.node=node;IQINV.resp=node.response;
-    document.getElementById('invoice-wrap-deposit').innerHTML=iqinvPaper('deposit',node,node.response);
+    document.getElementById('invoice-wrap-deposit').innerHTML=iqinvPaper('receipt',node,node.response);
     document.getElementById('invoice-wrap-balance').innerHTML=iqinvPaper('balance',node,node.response);
     document.getElementById('iqinv-state').style.display='none';
     document.getElementById('iqinv-body').style.display='block';
   }).catch(function(e){iqinvState('Something went wrong','Please reload the page. ('+((e&&e.message)||e)+')');});
 }
+// type: 'receipt' (deposit paid), 'deposit' (deposit invoice), 'balance' (final invoice)
 function iqinvPaper(type,node,resp){
-  const isD=type==='deposit';
+  const isR=type==='receipt', isD=type==='deposit', isDepositDoc=isR||isD;
   const inv=node.invoiceInfo||{};
   const price=resp.fee||0, deposit=resp.deposit||0, balance=price-deposit;
-  const amount=isD?deposit:balance;
-  const iType=isD?'Deposit Invoice':'Performance Invoice';
-  const num=(node.eventDate?node.eventDate.replace(/-/g,''):'00000000')+'01';
-  const refNum=num+(isD?'D':'P');
+  const suffix=node.invoiceSuffix||'01';
+  const num=(node.eventDate?node.eventDate.replace(/-/g,''):'00000000')+suffix;
+  const refNum=num+(isR?'R':(isD?'D':'P'));
+  const iType=isR?'Deposit Receipt':(isD?'Deposit Invoice':'Performance Invoice');
   const sl={sax_bt:'Sax Performance with Backing Tracks',sax_dj:"Sax Performance (alongside client's DJ)",combo:'Sax Performance (DJ + Backing Tracks)'};
   const inclSpeakers=node.paRequired?' (Including Speakers)':'';
-  const descMain=(isD?'Deposit for: ':'')+(sl[node.service]||'Performance');
+  const descMain=(isDepositDoc?'Deposit for: ':'')+(sl[node.service]||'Performance');
   const durPart=resp.pkgDuration?durationShort(resp.pkgDuration):'';
   const setTimesClean=(resp.sets||[]).map(function(s){return s.start+'-'+s.end;}).join(', ');
   const descSub=(node.venue||'')+(durPart?' · '+durPart:'')+(setTimesClean?' · '+setTimesClean:'')+inclSpeakers;
   const dl=node.eventDate?new Date(node.eventDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'TBC';
-  const termsText=isD?'Terms of business: This invoice must be paid within 14 days from issuing it in order to save the date. Failure to pay within 14 days risks the date being taken by another client. Cancellation of the performance at any time up to the date forfeits this deposit payment. Cancellation on the day of the performance will mean that full amount for the performance must be paid. Payment of the deposit confirms that you agree to these terms.':'Terms of business: This invoice can be paid at any time from now, up to 14 days after the performance date. It is preferred that this be paid on, or the day after the performance. Failure to pay after 30 days after the performance has been carried out will result in legal proceedings from the Musician\'s Union. Cancellation of the performance at any time up to the date forfeits this deposit payment. Cancellation on the day of the performance will mean that full amount for the performance must be paid. Payment of the deposit confirms that you agree to these terms.';
-  const cashNote=isD?'':'<div style="font-weight:700;margin-top:8px;margin-bottom:10px;">Cash also accepted on day of performance.</div>';
+  const paidDate=resp.submittedAt?new Date(resp.submittedAt).toLocaleDateString('en-GB'):new Date().toLocaleDateString('en-GB');
+  const termsReceipt='This receipt confirms your deposit payment, which secures your date. The remaining balance is due up to 14 days after the performance. Cancellation of the performance at any time up to the date forfeits this deposit payment. Cancellation on the day of the performance will mean that the full amount for the performance must be paid.';
+  const termsDeposit='This invoice must be paid within 14 days from issuing it in order to save the date. Failure to pay within 14 days risks the date being taken by another client. Cancellation of the performance at any time up to the date forfeits this deposit payment. Cancellation on the day of the performance will mean that full amount for the performance must be paid. Payment of the deposit confirms that you agree to these terms.';
+  const termsBalance='This invoice can be paid at any time from now, up to 14 days after the performance date. It is preferred that this be paid on, or the day after the performance. Failure to pay after 30 days after the performance has been carried out will result in legal proceedings from the Musician\'s Union. Cancellation of the performance at any time up to the date forfeits this deposit payment. Cancellation on the day of the performance will mean that full amount for the performance must be paid. Payment of the deposit confirms that you agree to these terms.';
+  const termsText=isR?termsReceipt:(isD?termsDeposit:termsBalance);
+  const paidStamp=isR?'<span style="display:inline-block;margin-top:6px;padding:3px 10px;background:#1E6A3A;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.08em;border-radius:4px;">PAID</span>':'';
+  const lineAmount=isR?deposit:(isD?deposit:price);
+  const depRow=(!isDepositDoc&&deposit)?'<tr><td style="color:var(--ink3);">Deposit Paid</td><td></td><td>-£'+fmtMoney(deposit)+'</td></tr>':'';
+  const totalsBlock=isR
+    ?'<div class="total-line grand"><span>Deposit received</span><span>£'+fmtMoney(deposit)+'</span></div><div class="total-line"><span>Balance remaining</span><span>£'+fmtMoney(balance)+'</span></div>'
+    :(isD?'<div class="total-line"><span>Total booking fee</span><span>£'+fmtMoney(price)+'</span></div><div class="total-line"><span>Balance remaining</span><span>£'+fmtMoney(balance)+'</span></div><div class="total-line grand"><span>Deposit due</span><span>£'+fmtMoney(deposit)+'</span></div>'
+          :'<div class="total-line grand"><span>Balance due</span><span>£'+fmtMoney(balance)+'</span></div>');
+  const cashNote=(!isDepositDoc)?'<div style="font-weight:700;margin-top:8px;margin-bottom:10px;">Cash also accepted on day of performance.</div>':'';
+  const payBlock=isR
+    ?'<div class="invoice-bank"><strong style="display:block;margin-bottom:6px;">Payment received — thank you!</strong><div style="margin-bottom:10px;line-height:1.8;">Amount received: <strong>£'+fmtMoney(deposit)+'</strong><br>Date received: '+paidDate+'<br>Reference: <strong>'+refNum+'</strong></div>'
+    :'<div class="invoice-bank"><strong style="display:block;margin-bottom:6px;">Payment Details — Bank Transfer (preferred)</strong><div style="margin-bottom:10px;line-height:1.8;">Bank: '+(inv.bankName||'Monzo')+'<br>Name: '+(inv.invoiceName||'Elisha Firmin trading as Elijah Paul Music')+'<br>Acc No: '+(inv.account||'85029085')+'<br>Sort Code: '+(inv.sortCode||'04-00-04')+'<br>Reference: <strong>'+refNum+'</strong><br><em style="font-size:11px;">(Business Account)</em></div>'+cashNote;
   return '<div style="margin-bottom:12px;display:flex;justify-content:flex-end;"><button class="btn btn-primary btn-sm" onclick="downloadInvoicePDF(\''+type+'\',\''+refNum+'\')">⬇ Download PDF</button></div>'+
     '<div class="invoice-paper" id="invoice-paper-'+type+'">'+
       '<div class="invoice-header"><div><img src="'+EMAIL_LOGO_URI+'" alt="Elijah Paul Saxophonist" style="height:84px;width:auto;display:block;"></div>'+
         '<div class="invoice-number"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);">'+iType+'</span>'+
         '<strong style="display:block;font-size:18px;font-weight:600;color:var(--ink);margin-top:2px;">'+refNum+'</strong>'+
-        '<div style="font-size:11px;color:var(--ink3);margin-top:4px;">Issued: '+new Date().toLocaleDateString('en-GB')+'</div></div></div>'+
+        '<div style="font-size:11px;color:var(--ink3);margin-top:4px;">'+(isR?'Received: '+paidDate:'Issued: '+new Date().toLocaleDateString('en-GB'))+'</div>'+paidStamp+'</div></div>'+
       '<div class="invoice-parties"><div class="invoice-party"><h5>From</h5><p>'+(inv.name||'Elijah Paul')+'<br>'+(inv.email||'info@elijahpaul.com')+'<br>'+(inv.phone||'07519 356742')+'</p></div>'+
         '<div class="invoice-party"><h5>To</h5><p>'+esc(node.firstName)+' '+esc(node.lastName)+'<br>'+esc(node.email)+(node.mobile?'<br>'+esc(node.mobile):'')+'</p></div></div>'+
       '<table class="invoice-table"><thead><tr><th>Description</th><th>Date</th><th>Amount</th></tr></thead><tbody>'+
-        '<tr><td>'+descMain+'<br><span style="font-size:11px;color:var(--ink3);">'+descSub+'</span></td><td style="font-size:12px;color:var(--ink3);">'+dl+'</td><td>£'+fmtMoney(isD?deposit:price)+'</td></tr>'+
-        (!isD&&deposit?'<tr><td style="color:var(--ink3);">Deposit Paid</td><td></td><td>-£'+fmtMoney(deposit)+'</td></tr>':'')+
+        '<tr><td>'+descMain+'<br><span style="font-size:11px;color:var(--ink3);">'+descSub+'</span></td><td style="font-size:12px;color:var(--ink3);">'+dl+'</td><td>£'+fmtMoney(lineAmount)+'</td></tr>'+
+        depRow+
       '</tbody></table>'+
-      '<div class="invoice-totals">'+(isD?'<div class="total-line"><span>Total booking fee</span><span>£'+fmtMoney(price)+'</span></div><div class="total-line"><span>Balance remaining</span><span>£'+fmtMoney(balance)+'</span></div>':'')+
-        '<div class="total-line grand"><span>'+(isD?'Deposit due':'Balance due')+'</span><span>£'+fmtMoney(amount)+'</span></div></div>'+
-      '<div class="invoice-bank"><strong style="display:block;margin-bottom:6px;">Payment Details — Bank Transfer (preferred)</strong>'+
-        '<div style="margin-bottom:10px;line-height:1.8;">Bank: '+(inv.bankName||'Monzo')+'<br>Name: '+(inv.invoiceName||'Elisha Firmin trading as Elijah Paul Music')+'<br>Acc No: '+(inv.account||'85029085')+'<br>Sort Code: '+(inv.sortCode||'04-00-04')+'<br>Reference: <strong>'+refNum+'</strong><br><em style="font-size:11px;">(Business Account)</em></div>'+
-        cashNote+
+      '<div class="invoice-totals">'+totalsBlock+'</div>'+
+      payBlock+
         '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--cream2);font-size:11px;color:var(--ink3);line-height:1.7;"><strong style="color:var(--ink2);">Terms of business: </strong>'+termsText+'</div>'+
       '</div></div>';
+}
+
+
+// ───────── Book a call page (#call/<token>) + its two emails ─────────
+var CALLP={token:null,node:null,slots:[]};
+function callBlankSlot(){return {date:'',start:'',end:''};}
+function callState(h,p){const s=document.getElementById('call-state');s.style.display='block';s.innerHTML='<h2>'+h+'</h2><p>'+p+'</p>';const f=document.getElementById('call-form');if(f)f.style.display='none';}
+function showCallPage(){
+  showLayer('layer-call');
+  CALLP.token=(window.location.hash.replace(/^#call\//,'').split('/')[0]||'').trim();
+  const logo=document.getElementById('call-logo');if(logo&&typeof EMAIL_LOGO_URI!=='undefined'){logo.src=EMAIL_LOGO_URI;logo.style.display='block';}
+  if(!CALLP.token){callState('This link looks incomplete','Please use the link in your confirmation email.');return;}
+  callState('Loading…','One moment.');
+  callWait(0);
+}
+function callWait(t){if(window._firebaseReady&&window._fbDb&&window._fbGet&&window._fbRef){callLoad();return;}if(t>40){callState('Can’t connect right now','Please reload the page.');return;}setTimeout(function(){callWait(t+1);},150);}
+function callLoad(){
+  window._fbGet(window._fbRef(window._fbDb,'instantQuotes/'+CALLP.token)).then(function(snap){
+    if(!snap.exists()){callState('Not found','This link isn’t valid. Please get in touch.');return;}
+    CALLP.node=snap.val();
+    if(CALLP.node.callRequest&&CALLP.node.callRequest.submittedAt){callShowDone(CALLP.node.callRequest);return;}
+    CALLP.slots=[callBlankSlot()];callRenderSlots();
+    document.getElementById('call-state').style.display='none';
+    document.getElementById('call-form').style.display='block';
+  }).catch(function(e){callState('Something went wrong','Please reload. ('+((e&&e.message)||e)+')');});
+}
+function callRenderSlots(){
+  const box=document.getElementById('call-slots');
+  box.innerHTML=CALLP.slots.map(function(s,i){
+    return '<div class="slot"><input type="date" onchange="callUpd('+i+',\'date\',this.value)" value="'+(s.date||'')+'"><input type="time" onchange="callUpd('+i+',\'start\',this.value)" value="'+(s.start||'')+'"><span class="to">to</span><input type="time" onchange="callUpd('+i+',\'end\',this.value)" value="'+(s.end||'')+'">'+(CALLP.slots.length>1?'<button class="rm" onclick="callRemoveSlot('+i+')">✕</button>':'')+'</div>';
+  }).join('');
+  const addb=document.getElementById('call-add-btn');if(addb){addb.disabled=CALLP.slots.length>=3;addb.textContent=CALLP.slots.length>=3?'Maximum of 3 times':'+ Add another time';}
+}
+function callUpd(i,f,v){CALLP.slots[i][f]=v;const e=document.getElementById('call-err');if(e)e.textContent='';}
+function callAddSlot(){if(CALLP.slots.length<3){CALLP.slots.push(callBlankSlot());callRenderSlots();}}
+function callRemoveSlot(i){CALLP.slots.splice(i,1);if(!CALLP.slots.length)CALLP.slots.push(callBlankSlot());callRenderSlots();}
+function callFmtSlot(s){
+  const d=s.date?new Date(s.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'}):'';
+  const t=function(x){if(!x)return '';const m=(''+x).match(/(\d{1,2}):(\d{2})/);if(!m)return x;let h=+m[1];const ap=h<12?'am':'pm';let hh=h%12;if(hh===0)hh=12;return hh+(m[2]!=='00'?':'+m[2]:'')+ap;};
+  return d+(s.start?' — '+t(s.start)+(s.end?' to '+t(s.end):''):'');
+}
+function callSubmit(){
+  const err=document.getElementById('call-err');err.textContent='';
+  const valid=CALLP.slots.filter(function(s){return s.date&&s.start;});
+  if(!valid.length){err.textContent='Please add at least one time you’re available (a date and a start time).';return;}
+  const req={submittedAt:new Date().toISOString(),callType:document.getElementById('call-type').value,direction:document.getElementById('call-direction').value,
+    slots:valid.map(function(s){return {date:s.date,start:s.start,end:s.end,label:callFmtSlot(s)};})};
+  const btn=document.getElementById('call-submit-btn');btn.disabled=true;btn.textContent='Sending…';
+  window._fbSet(window._fbRef(window._fbDb,'instantQuotes/'+CALLP.token+'/callRequest'),req)
+    .then(function(){return sendCallEmails(CALLP.node,req).catch(function(){});})
+    .then(function(){callShowDone(req);})
+    .catch(function(e){btn.disabled=false;btn.textContent='Submit';err.textContent='Couldn’t submit — please try again. ('+((e&&e.message)||e)+')';});
+}
+function callShowDone(req){
+  const f=document.getElementById('call-form');if(f)f.style.display='none';
+  const s=document.getElementById('call-state');s.style.display='block';
+  s.innerHTML='<h2>Thanks — request sent! ✓</h2><p style="max-width:440px;margin:0 auto;">I’ve got your preferred times for a '+(req.callType||'call')+'. I’ll be in touch to confirm'+(req.direction==='I will call Elijah'?'.':', and give you a call at one of the times you chose.')+'</p>';
+}
+function callWrap(label,body){
+  const ACCENT='#A59B7C',CREAM='#FAF8F3';
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head><body style="margin:0;padding:0;background:'+CREAM+';font-family:\'Open Sans\',\'Segoe UI\',Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:'+CREAM+';padding:32px 16px;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);"><tr><td height="5" style="background:'+ACCENT+';font-size:0;">&nbsp;</td></tr><tr><td align="center" style="padding:28px 24px 16px;background:'+CREAM+';"><img src="'+EMAIL_LOGO_URI+'" alt="Elijah Paul" width="110" style="display:block;margin:0 auto 10px;width:110px;height:auto;"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#AAA;">'+label+'</p></td></tr><tr><td height="3" style="background:'+ACCENT+';font-size:0;">&nbsp;</td></tr><tr><td style="padding:24px 32px;font-size:14px;line-height:1.7;color:#333;">'+body+'</td></tr><tr><td style="padding:14px 32px;background:'+CREAM+';border-top:1px solid #EEE;text-align:center;"><p style="margin:0;font-size:11px;color:#BBB;">Elijah Paul · Saxophonist</p></td></tr></table></td></tr></table></body></html>';
+}
+function sendCallEmails(node,req){
+  if(typeof emailjs==='undefined')return Promise.resolve();
+  const first=node.firstName||'there';
+  const fullName=((node.firstName||'')+' '+(node.lastName||'')).trim()||node.email;
+  const slotList='<ul style="margin:6px 0 14px;padding-left:20px;">'+req.slots.map(function(s){return '<li style="margin-bottom:4px;">'+s.label+'</li>';}).join('')+'</ul>';
+  const to=(node.invoiceInfo&&node.invoiceInfo.email)||MY_EMAIL;
+  const cBody='<p>Hi '+first+',</p><p>Thanks — I’ve received your request to arrange a <strong>'+req.callType+'</strong>. Here are the times you said you’re available:</p>'+slotList+'<p>'+(req.direction==='I will call Elijah'?'You’ll call me at a time that suits.':'I’ll give you a call at one of these times.')+' I’ll confirm with you shortly.</p><p style="margin-top:16px;">With kind regards,<br><strong>Elijah</strong></p>';
+  const oBody='<p>Hi Elijah,</p><p><strong>'+fullName+'</strong> ('+(node.email||'')+') would like to arrange a <strong>'+req.callType+'</strong>'+(node.eventType?' about their '+node.eventType:'')+'.</p><p style="font-weight:700;">'+req.direction+'</p><p>Available times:</p>'+slotList+(node.mobile?'<p>Mobile: '+node.mobile+'</p>':'');
+  const send=function(toEmail,toName,subject,bodyHtml){return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{to_email:toEmail,to_name:toName,subject:subject,message:bodyHtml,html_message:bodyHtml,reply_to:to});};
+  return Promise.resolve()
+    .then(function(){return node.email?send(node.email,first,'Your call request — Elijah Paul Saxophonist',callWrap('Call Requested',cBody)).catch(function(){}):null;})
+    .then(function(){return send(to,'Elijah','📞 Call request — '+fullName,callWrap('Call Requested',oBody));});
 }
 
 // Workstation-side: reconcile paid quote responses into the pipeline.
@@ -5071,6 +5398,9 @@ function startQuoteReconListener(){
       b.chosenDuration=resp.pkgDuration;
       b.agreedPrice=price;
       b.hasDeposit=true;
+      // Keep the 2nd-gig invoice suffix in sync with what the client's invoices used
+      if(n.invoiceSuffix){b.invoiceNumber=(b.eventDate?b.eventDate.replace(/-/g,''):'')+n.invoiceSuffix;b.secondGig=(n.invoiceSuffix==='02');}
+      b.instantQuoteToken=token;
       b.provisionalTimings=resp.provisionalTimings||b.provisionalTimings||'';
       const allTimes=[...(b.provisionalTimings||'').matchAll(/(\d{1,2}):(\d{2})/g)];
       if(allTimes.length>0)b.startTime=allTimes[0][1].padStart(2,'0')+':'+allTimes[0][2];
